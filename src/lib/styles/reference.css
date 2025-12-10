@@ -1,0 +1,6 @@
+/* Make Tailwind utilities available globally */
+@reference "tailwindcss";
+@reference "../node_modules/flowbite-svelte/dist/**/*.css";
+@reference "../node_modules/flowbite/dist/**/*.css";
+@source "../node_modules/flowbite-svelte/dist";
+@source "../node_modules/flowbite-svelte-icons/dist";

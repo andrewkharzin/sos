@@ -1,0 +1,7 @@
+/* Reference all utilities your components use */
+@reference "tailwindcss";
+
+/* Or reference specific utilities */
+@reference "tailwindcss/utilities.css";
+
+/* Add your component-specific styles here if needed */
