@@ -5,9 +5,16 @@
     import { COUNT_STATUSES } from '$lib/types/stock';
     import type { Tables, TablesInsert } from '$lib/types/database.types';
 
-    export let countId: string | null = null;
-    export let onSave: (count: Tables<'inventory_counts'>) => void = () => {};
-    export let onCancel: () => void = () => {};
+    // Use $props() instead of export let
+    const {
+        countId = null,
+        onSave = () => {},
+        onCancel = () => {}
+    } = $props<{
+        countId?: string | null;
+        onSave?: (count: Tables<'inventory_counts'>) => void;
+        onCancel?: () => void;
+    }>();
 
     let formData = $state<TablesInsert<'inventory_counts'>>({
         location_id: null,

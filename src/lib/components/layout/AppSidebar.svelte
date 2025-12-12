@@ -19,18 +19,22 @@
         Calculator,
         Calendar,
         AlertTriangle,
-        Download,
         Box,
         Bell,
         ChevronDown,
-        ChevronUp
+        ChevronUp,
+        Warehouse,
+        Grid3x3,
+        MapPin,
+        Building2
     } from '@lucide/svelte';
 
     // Current active route for highlighting
     let activeUrl = $state(page.url.pathname);
 
-    // Collapsible menu state
+    // Collapsible menu states
     let stockMenuExpanded = $state(true);
+    let warehouseMenuExpanded = $state(false);
 
     // Store state
     let isCollapsed = $state(false);
@@ -48,7 +52,7 @@
         return () => unsubscribe();
     });
 
-    // Main navigation items with stock management section
+    // Main navigation items with collapsible sections
     const navItems = [
         {
             label: 'Dashboard',
@@ -71,6 +75,19 @@
                 { label: 'Expiring Items', href: '/dashboard/stock/expiring', icon: Calendar },
                 { label: 'Low Stock', href: '/dashboard/stock/low-stock', icon: AlertTriangle },
                 { label: 'Reports', href: '/dashboard/stock/reports', icon: FileText }
+            ]
+        },
+        {
+            label: 'Warehouse Management',
+            href: '#',
+            icon: Warehouse,
+            badge: null,
+            children: [
+                { label: 'Warehouses', href: '/dashboard/warehouses', icon: Building2 },
+                { label: 'Storage Zones', href: '/dashboard/zones', icon: Grid3x3 },
+                { label: 'Storage Bins', href: '/dashboard/bins', icon: Layers },
+                { label: 'Locations', href: '/dashboard/locations', icon: MapPin },
+                { label: 'Stock Placements', href: '/dashboard/placements', icon: Package }
             ]
         },
         {
@@ -107,9 +124,13 @@
         }));
     }
 
-    // Toggle stock management menu
+    // Toggle menu sections
     function toggleStockMenu() {
         stockMenuExpanded = !stockMenuExpanded;
+    }
+
+    function toggleWarehouseMenu() {
+        warehouseMenuExpanded = !warehouseMenuExpanded;
     }
 
     // Check if nav item is active
@@ -121,6 +142,19 @@
     // Check if any child is active for parent items
     function isParentActive(children: Array<{href: string}>): boolean {
         return children?.some(child => isItemActive(child.href)) || false;
+    }
+
+    // Get menu expansion state for a specific menu
+    function getMenuExpanded(menuLabel: string): boolean {
+        if (menuLabel === 'Stock Management') return stockMenuExpanded;
+        if (menuLabel === 'Warehouse Management') return warehouseMenuExpanded;
+        return false;
+    }
+
+    // Toggle specific menu
+    function toggleMenu(menuLabel: string) {
+        if (menuLabel === 'Stock Management') toggleStockMenu();
+        if (menuLabel === 'Warehouse Management') toggleWarehouseMenu();
     }
 </script>
 
@@ -181,7 +215,7 @@
                     <!-- Parent Item with Children -->
                     <div class="space-y-1">
                         <button
-                            on:click={toggleStockMenu}
+                            on:click={() => toggleMenu(item.label)}
                             class={`w-full flex items-center p-2 rounded-lg cursor-pointer
                                    ${isParentActive(item.children)
                                        ? 'bg-blue-50 text-blue-600'
@@ -193,7 +227,7 @@
                             />
                             {#if !isCollapsed}
                                 <span class="ml-3 flex-1 whitespace-nowrap text-left">{item.label}</span>
-                                {#if stockMenuExpanded}
+                                {#if getMenuExpanded(item.label)}
                                     <ChevronUp class="w-4 h-4 text-gray-400" />
                                 {:else}
                                     <ChevronDown class="w-4 h-4 text-gray-400" />
@@ -202,7 +236,7 @@
                         </button>
 
                         <!-- Children Items (only show when not collapsed and menu is expanded) -->
-                        {#if !isCollapsed && stockMenuExpanded}
+                        {#if !isCollapsed && getMenuExpanded(item.label)}
                             <div class="ml-8 space-y-1 border-l border-gray-200 pl-2">
                                 {#each item.children as child}
                                     <a
@@ -301,6 +335,13 @@
                         Start Count
                     </a>
                     <a
+                        href="/dashboard/warehouses/new"
+                        class="flex items-center p-2 text-sm text-orange-600 rounded-lg hover:bg-orange-50 transition-colors"
+                    >
+                        <Warehouse class="w-4 h-4 mr-2" />
+                        Add Warehouse
+                    </a>
+                    <a
                         href="/dashboard/stock/items/new"
                         class="flex items-center p-2 text-sm text-purple-600 rounded-lg hover:bg-purple-50 transition-colors"
                     >
@@ -332,12 +373,13 @@
                     >
                         <Bell class="w-5 h-5 text-gray-500" />
                     </button>
-                    <button
+                    <a
+                        href="/dashboard/settings"
                         class="p-2 hover:bg-gray-100 rounded-lg"
                         title="Settings"
                     >
                         <Settings class="w-5 h-5 text-gray-500" />
-                    </button>
+                    </a>
                 </div>
             {:else}
                 <div class="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center">
@@ -403,5 +445,13 @@
     /* Expand/collapse animation for submenu */
     .ml-8 {
         transition: all 0.3s ease;
+    }
+
+    /* Quick action colors */
+    .bg-orange-50 {
+        background-color: #ffedd5;
+    }
+    .text-orange-600 {
+        color: #ea580c;
     }
 </style>
